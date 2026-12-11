@@ -19,7 +19,13 @@ RUN wget https://storage.googleapis.com/public-shared-artifacts-fio/mirrors/ota-
 	&& echo "${GARAGE_SIGN_ARCH_HASH}  ${GARAGE_SIGN_ARCH}" | sha256sum -c \
 	&& tar -xzf ${GARAGE_SIGN_ARCH} --strip-components=1 -C /usr
 
-RUN apk add --no-cache bash glib libarchive libcurl libsodium nss openjdk8-jre-base python3 py3-pip boost-program_options boost-log boost-filesystem boost-log_setup parted sgdisk git lsblk skopeo ostree docker-compose py3-expandvars py3-canonicaljson py3-requests py3-yaml
+RUN apk add --no-cache bash glib libarchive libcurl libsodium nss openjdk11-jre-headless python3 py3-pip boost-program_options boost-log boost-filesystem boost-log_setup parted sgdisk git lsblk skopeo ostree docker-compose py3-expandvars py3-canonicaljson py3-requests py3-yaml
+
+# garage-sign bundles async-http-client 2.11, which only offers TLS 1.2 and older by default, so it fails with
+# "Received fatal alert: protocol_version" against an endpoint that accepts TLS 1.3 only. Its launcher reads JAVA_OPTS
+# and the client reads JVM system properties. A JDK 8 client never offers TLS 1.3, hence the JDK 11 above.
+# Keep TLS 1.2 as a fallback.
+ENV JAVA_OPTS="-Dorg.asynchttpclient.enabledProtocols=TLSv1.3,TLSv1.2"
 
 RUN mkdir /awscli-env && python3 -m venv /awscli-env && \
      source /awscli-env/bin/activate && \
