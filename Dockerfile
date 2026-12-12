@@ -13,9 +13,12 @@ RUN git clone https://github.com/foundriesio/composeapp.git && cd composeapp \
 FROM docker:27-dind
 WORKDIR /root/
 
-ENV GARAGE_SIGN_ARCH="cli-0.7.2-48-gf606131.tgz"
-ENV GARAGE_SIGN_ARCH_HASH="f20c9f3e08fff277a78786025105298322c54874ca66a753e7ad0b2ffb239502"
-RUN wget https://storage.googleapis.com/public-shared-artifacts-fio/mirrors/ota-tuf-cli-releases/${GARAGE_SIGN_ARCH} \
+# garage-sign from https://github.com/foundriesio/ota-tuf (release tag v${GARAGE_SIGN_VERSION}, branch garage-sign): upstream
+# cli-0.7.2-48-gf606131 plus patches (JDK 21 build, TLS 1.3 by default, root.json keeps unknown attributes). Not an upstream release.
+ENV GARAGE_SIGN_VERSION="0.7.2-56-g75d1948"
+ENV GARAGE_SIGN_ARCH="garage-sign-${GARAGE_SIGN_VERSION}.tgz"
+ENV GARAGE_SIGN_ARCH_HASH="5713e372c60259322b433ab6781f31653f62e8ec2bfc78d84dd052bb77922429"
+RUN wget https://github.com/foundriesio/ota-tuf/releases/download/v${GARAGE_SIGN_VERSION}/${GARAGE_SIGN_ARCH} \
 	&& echo "${GARAGE_SIGN_ARCH_HASH}  ${GARAGE_SIGN_ARCH}" | sha256sum -c \
 	&& tar -xzf ${GARAGE_SIGN_ARCH} --strip-components=1 -C /usr
 
